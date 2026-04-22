@@ -22,7 +22,7 @@ The guide covers the integration of the following tools:
 > [!IMPORTANT]
 > This is an example workflow; it should be adapted according to your specific use cases and project requirements.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/cicd-guide)
+[![Deploy with Vercel](https://vercel.com/button)]((https://cicd-guide.vercel.app/))
 
 ---
 
