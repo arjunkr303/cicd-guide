@@ -8,7 +8,7 @@ This repository contains a standalone, single-page interactive HTML guide that t
 
 ## 🛠 Features
 
-### CI/CD Implementation using following tools:
+### CI/CD Implementation using following tools
 
 - **GitHub Actions** — Automate branch CI, auto-merge, and deployment workflows.
 - **Vercel** — Seamless frontend deployment (Staging & Production).
@@ -22,7 +22,7 @@ This repository contains a standalone, single-page interactive HTML guide that t
 > [!IMPORTANT]
 > This is an example workflow; it should be adapted according to your specific use cases and project requirements.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/cicd-guide)
+[website](https://cicd-guide.vercel.app/)
 
 ---
 
