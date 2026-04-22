@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>CI/CD Setup Guide — Beginner</title>
+<title>The Ultimate CI/CD Setup Guide — Beginner to Pro</title>
+<meta name="description" content="A beautiful, interactive guide for setting up GitHub Actions, Vercel, Render, Playwright, and more."/>
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="The Ultimate CI/CD Setup Guide"/>
+<meta property="og:description" content="Master CI/CD with this interactive, step-by-step guide. Covers GitHub Actions, Vercel, Render, and more."/>
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image"/>
+<meta property="twitter:title" content="The Ultimate CI/CD Setup Guide"/>
+<meta property="twitter:description" content="Master CI/CD with this interactive, step-by-step guide."/>
+
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 :root {
@@ -536,8 +546,8 @@ pre .val{color:#a5d6ff;}
     <div class="sec-icon" style="background:var(--blue-d);border:1px solid var(--blue-b)">🗺️</div>
     <div>
       <div class="sec-number" style="color:var(--blue)">Overview</div>
-      <div class="sec-title">All Tools — What They Do</div>
-      <div class="sec-desc">Before you start, here's every tool in the pipeline and exactly why it's needed.</div>
+      <div class="sec-title">Sample Workflow & Tools</div>
+      <div class="sec-desc">This is a sample workflow; tools and implementation details change according to specific use cases.</div>
     </div>
   </div>
 
@@ -548,6 +558,7 @@ pre .val{color:#a5d6ff;}
       <strong>CD (Continuous Delivery/Deployment)</strong> = automatically deploy your app after tests pass.<br><br>
       The goal: <strong>never manually deploy again</strong>. Push code → tests run → app goes live automatically.
     </div>
+    <button class="copy-btn" style="margin-top:12px;padding:6px 12px;" onclick="copyCurrentUrl(this)">🔗 Share This Guide</button>
   </div>
 
   <div class="tools-overview">
@@ -1660,6 +1671,14 @@ function copyCode(btn) {
   navigator.clipboard.writeText(text).then(() => {
     btn.textContent = 'copied!';
     setTimeout(() => btn.textContent = 'copy', 1800);
+  });
+}
+
+function copyCurrentUrl(btn) {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const original = btn.textContent;
+    btn.textContent = '✅ Link Copied!';
+    setTimeout(() => btn.textContent = original, 2000);
   });
 }
 </script>
