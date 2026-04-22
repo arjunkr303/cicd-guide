@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CI/CD Setup Guide — Beginner</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07090d;
+  --surface:#0d1117;
+  --card:#111620;
+  --border:#1c2333;
+  --border-hi:#263047;
+  --text:#dce4f0;
+  --muted:#56657a;
+  --dim:#8496b0;
+
+  --blue:#4f8ef7;
+  --blue-d:rgba(79,142,247,.1);
+  --blue-b:rgba(79,142,247,.25);
+
+  --purple:#9b72f5;
+  --purple-d:rgba(155,114,245,.1);
+  --purple-b:rgba(155,114,245,.25);
+
+  --cyan:#2ec4d4;
+  --cyan-d:rgba(46,196,212,.1);
+  --cyan-b:rgba(46,196,212,.25);
+
+  --green:#34c98a;
+  --green-d:rgba(52,201,138,.1);
+  --green-b:rgba(52,201,138,.25);
+
+  --amber:#f0a444;
+  --amber-d:rgba(240,164,68,.1);
+  --amber-b:rgba(240,164,68,.25);
+
+  --red:#f2504a;
+  --red-d:rgba(242,80,74,.1);
+  --red-b:rgba(242,80,74,.25);
+
+  --orange:#f97316;
+  --orange-d:rgba(249,115,22,.1);
+  --orange-b:rgba(249,115,22,.25);
+
+  --pink:#ec4899;
+  --pink-d:rgba(236,72,153,.1);
+  --pink-b:rgba(236,72,153,.25);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Bricolage Grotesque',sans-serif;
+  min-height:100vh;
+  display:flex;
+}
+
+/* dot grid bg */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:radial-gradient(circle,rgba(79,142,247,.07) 1px,transparent 1px);
+  background-size:30px 30px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:260px;
+  flex-shrink:0;
+  position:fixed;
+  top:0;left:0;bottom:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+}
+
+.sidebar-logo{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+
+.sidebar-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--blue);
+  margin-bottom:6px;
+}
+
+.sidebar-title{
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1.2;
+}
+
+.sidebar-title em{
+  font-style:normal;
+  color:var(--blue);
+}
+
+.sidebar-nav{
+  padding:16px 12px;
+  flex:1;
+}
+
+.nav-group-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:0 8px;
+  margin:12px 0 4px;
+}
+
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 10px;
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .15s,color .15s;
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--dim);
+  text-decoration:none;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.nav-item.active{background:var(--blue-d);color:var(--blue);}
+
+.nav-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.progress-bar{
+  margin:0 12px 16px;
+  background:var(--border);
+  border-radius:100px;
+  height:4px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  border-radius:100px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transition:width .4s ease;
+}
+.progress-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  margin:0 12px 8px;
+}
+
+/* ── MAIN CONTENT ── */
+.main{
+  margin-left:260px;
+  flex:1;
+  min-height:100vh;
+  position:relative;
+  z-index:1;
+}
+
+.content{
+  max-width:860px;
+  padding:48px 40px 120px;
+}
+
+/* Section */
+.section{
+  display:none;
+  animation:fadeIn .3s ease both;
+}
+.section.active{display:block;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Section header */
+.sec-header{
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:32px;
+}
+
+.sec-icon{
+  width:52px;height:52px;
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  flex-shrink:0;
+}
+
+.sec-number{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+.sec-title{
+  font-size:clamp(20px,2.5vw,30px);
+  font-weight:800;
+  letter-spacing:-.025em;
+  line-height:1.1;
+}
+
+.sec-desc{
+  margin-top:6px;
+  font-size:13.5px;
+  color:var(--dim);
+  font-family:'IBM Plex Mono',monospace;
+  line-height:1.6;
+}
+
+/* What is this? box */
+.what-box{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:28px;
+}
+.what-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.what-text{
+  font-size:13px;
+  color:var(--dim);
+  line-height:1.7;
+}
+.what-text strong{color:var(--text);}
+
+/* Steps */
+.steps-list{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.step{
+  display:flex;
+  gap:16px;
+}
+
+.step-num{
+  width:28px;height:28px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+  flex-shrink:0;
+  margin-top:2px;
+}
+
+.step-body{flex:1;}
+
+.step-title{
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+
+.step-desc{
+  font-size:13px;
+  color:var(--dim);
+  line-height:1.7;
+  margin-bottom:10px;
+}
+.step-desc strong{color:var(--text);}
+
+/* Code block */
+.code-block{
+  background:#0a0d13;
+  border:1px solid var(--border-hi);
+  border-radius:8px;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.code-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+}
+.code-lang{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:.08em;
+}
+.copy-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  background:none;
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:2px 8px;
+  cursor:pointer;
+  transition:color .15s,border-color .15s;
+}
+.copy-btn:hover{color:var(--text);border-color:var(--border-hi);}
+pre{
+  padding:14px 16px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  line-height:1.7;
+  overflow-x:auto;
+  color:#c9d1d9;
+}
+pre .kw{color:#ff7b72;}
+pre .str{color:#a5d6ff;}
+pre .cm{color:#56657a;font-style:italic;}
+pre .fn{color:#d2a8ff;}
+pre .num{color:#f8c555;}
+pre .key{color:#79c0ff;}
+pre .val{color:#a5d6ff;}
+
+/* Tip box */
+.tip{
+  display:flex;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:8px;
+  margin-top:8px;
+  font-size:12.5px;
+  line-height:1.65;
+}
+.tip-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.tip-text{color:var(--dim);}
+.tip-text strong{color:var(--text);}
+.tip.info{background:var(--blue-d);border:1px solid var(--blue-b);}
+.tip.warn{background:var(--amber-d);border:1px solid var(--amber-b);}
+.tip.ok{background:var(--green-d);border:1px solid var(--green-b);}
+
+/* Image placeholder (for UI steps) */
+.ui-step{
+  background:var(--card);
+  border:1px dashed var(--border-hi);
+  border-radius:8px;
+  padding:12px 14px;
+  font-size:12px;
+  color:var(--muted);
+  font-family:'IBM Plex Mono',monospace;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+/* Tags */
+.tag{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  font-weight:600;
+  padding:2px 7px;
+  border-radius:4px;
+  border:1px solid;
+  letter-spacing:.04em;
+  margin:2px 2px 0 0;
+}
+.t-blue  {color:var(--blue);  border-color:var(--blue-b);  background:var(--blue-d);}
+.t-green {color:var(--green); border-color:var(--green-b); background:var(--green-d);}
+.t-amber {color:var(--amber); border-color:var(--amber-b); background:var(--amber-d);}
+.t-purple{color:var(--purple);border-color:var(--purple-b);background:var(--purple-d);}
+.t-cyan  {color:var(--cyan);  border-color:var(--cyan-b);  background:var(--cyan-d);}
+.t-red   {color:var(--red);   border-color:var(--red-b);   background:var(--red-d);}
+
+/* divider */
+.div{height:1px;background:var(--border);margin:24px 0;}
+
+/* nav buttons */
+.nav-btns{
+  display:flex;
+  gap:10px;
+  margin-top:40px;
+  padding-top:24px;
+  border-top:1px solid var(--border);
+}
+.btn{
+  padding:10px 20px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:opacity .15s,transform .15s;
+  font-family:'Bricolage Grotesque',sans-serif;
+}
+.btn:hover{opacity:.85;transform:translateY(-1px);}
+.btn-next{background:var(--blue);color:#fff;}
+.btn-prev{background:var(--card);color:var(--dim);border:1px solid var(--border);}
+.btn-disabled{opacity:.3;pointer-events:none;}
+
+/* ── OVERVIEW ── */
+.tools-overview{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:10px;
+  margin-top:20px;
+}
+.tool-ov{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 16px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  transition:border-color .2s;
+}
+.tool-ov:hover{border-color:var(--border-hi);}
+.tool-ov-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.tool-ov-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+.tool-ov-desc{font-size:11.5px;color:var(--dim);font-family:'IBM Plex Mono',monospace;line-height:1.5;}
+
+/* workflow file box */
+.file-box{
+  background:#0a0d13;
+  border:1px solid var(--border-hi);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.file-path{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--cyan);
+}
+
+/* mobile */
+@media(max-width:700px){
+  .sidebar{width:100%;position:relative;height:auto;}
+  .main{margin-left:0;}
+  body{flex-direction:column;}
+  .content{padding:24px 16px 80px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-eyebrow">// Beginner Guide</div>
+    <div class="sidebar-title">CI/CD Setup<br><em>Step by Step</em></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Start Here</div>
+    <a class="nav-item active" onclick="show(0)" href="#">
+      <div class="nav-dot" style="background:#4f8ef7"></div> Overview & Tools
+    </a>
+
+    <div class="nav-group-label">Setup</div>
+    <a class="nav-item" onclick="show(1)" href="#">
+      <div class="nav-dot" style="background:#e2e8f0"></div> 1 · GitHub Repo
+    </a>
+    <a class="nav-item" onclick="show(2)" href="#">
+      <div class="nav-dot" style="background:#34c98a"></div> 2 · Vercel (Frontend)
+    </a>
+    <a class="nav-item" onclick="show(3)" href="#">
+      <div class="nav-dot" style="background:#2ec4d4"></div> 3 · Render (Backend)
+    </a>
+    <a class="nav-item" onclick="show(4)" href="#">
+      <div class="nav-dot" style="background:#9b72f5"></div> 4 · ESLint + Prettier
+    </a>
+    <a class="nav-item" onclick="show(5)" href="#">
+      <div class="nav-dot" style="background:#f0a444"></div> 5 · Unit Tests
+    </a>
+
+    <div class="nav-group-label">CI Workflows</div>
+    <a class="nav-item" onclick="show(6)" href="#">
+      <div class="nav-dot" style="background:#9b72f5"></div> 6 · Branch CI (ci.yml)
+    </a>
+    <a class="nav-item" onclick="show(7)" href="#">
+      <div class="nav-dot" style="background:#2ec4d4"></div> 7 · Playwright E2E
+    </a>
+    <a class="nav-item" onclick="show(8)" href="#">
+      <div class="nav-dot" style="background:#f0a444"></div> 8 · Manual Approval
+    </a>
+    <a class="nav-item" onclick="show(9)" href="#">
+      <div class="nav-dot" style="background:#34c98a"></div> 9 · Deploy Workflow
+    </a>
+
+    <div class="nav-group-label">Extras</div>
+    <a class="nav-item" onclick="show(10)" href="#">
+      <div class="nav-dot" style="background:#f97316"></div> 10 · Dependabot
+    </a>
+    <a class="nav-item" onclick="show(11)" href="#">
+      <div class="nav-dot" style="background:#ec4899"></div> 11 · Uptime Monitor
+    </a>
+  </nav>
+  <div>
+    <div class="progress-label" id="prog-label">0 of 11 complete</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+<div class="content">
+
+<!-- ─── 0: OVERVIEW ─── -->
+<div class="section active" id="sec-0">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--blue-d);border:1px solid var(--blue-b)">🗺️</div>
+    <div>
+      <div class="sec-number" style="color:var(--blue)">Overview</div>
+      <div class="sec-title">All Tools — What They Do</div>
+      <div class="sec-desc">Before you start, here's every tool in the pipeline and exactly why it's needed.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--blue)">💡 What is CI/CD?</div>
+    <div class="what-text">
+      <strong>CI (Continuous Integration)</strong> = automatically test your code every time you push a commit.<br>
+      <strong>CD (Continuous Delivery/Deployment)</strong> = automatically deploy your app after tests pass.<br><br>
+      The goal: <strong>never manually deploy again</strong>. Push code → tests run → app goes live automatically.
+    </div>
+  </div>
+
+  <div class="tools-overview">
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🐙</div>
+      <div>
+        <div class="tool-ov-name">GitHub</div>
+        <div class="tool-ov-desc">Where your code lives. Triggers everything else. Free.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">⚡</div>
+      <div>
+        <div class="tool-ov-name">GitHub Actions</div>
+        <div class="tool-ov-desc">Runs your test + deploy scripts automatically on push/PR. Free tier included.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🔺</div>
+      <div>
+        <div class="tool-ov-name">Vercel</div>
+        <div class="tool-ov-desc">Deploys your frontend. Auto preview URL per PR. Free hobby tier.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🟦</div>
+      <div>
+        <div class="tool-ov-name">Render</div>
+        <div class="tool-ov-desc">Deploys your backend (Node/FastAPI). Auto-deploys on push. Free tier.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🎭</div>
+      <div>
+        <div class="tool-ov-name">Playwright</div>
+        <div class="tool-ov-desc">E2E testing. Opens your app in a real browser and tests user flows.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🧪</div>
+      <div>
+        <div class="tool-ov-name">Vitest / Jest / Pytest</div>
+        <div class="tool-ov-desc">Unit tests. Test individual functions. Runs in every branch CI check.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🔍</div>
+      <div>
+        <div class="tool-ov-name">ESLint + Prettier</div>
+        <div class="tool-ov-desc">Catches code errors and enforces formatting. Blocks bad PRs.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">🤖</div>
+      <div>
+        <div class="tool-ov-name">Dependabot</div>
+        <div class="tool-ov-desc">Auto-opens PRs to update vulnerable dependencies. Zero setup.</div>
+      </div>
+    </div>
+    <div class="tool-ov">
+      <div class="tool-ov-icon">📡</div>
+      <div>
+        <div class="tool-ov-name">BetterStack</div>
+        <div class="tool-ov-desc">Pings your live URL every minute. Emails you if the site goes down.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip info" style="margin-top:24px;">
+    <div class="tip-icon">ℹ️</div>
+    <div class="tip-text"><strong>All tools here have a free tier</strong> — you won't need to pay anything to follow this guide.</div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev btn-disabled">← Previous</button>
+    <button class="btn btn-next" onclick="show(1)">Start Setup →</button>
+  </div>
+</div>
+
+<!-- ─── 1: GITHUB ─── -->
+<div class="section" id="sec-1">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:rgba(226,232,240,.07);border:1px solid rgba(226,232,240,.15)">🐙</div>
+    <div>
+      <div class="sec-number" style="color:var(--dim)">Step 1</div>
+      <div class="sec-title">GitHub — Repo Setup</div>
+      <div class="sec-desc">Create your repo, configure branch protection, and store secrets.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--dim)">What is this?</div>
+    <div class="what-text">GitHub is the <strong>central hub</strong> of your pipeline. Every other tool (Vercel, Render, GitHub Actions) connects to it and reacts to code changes you push here.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text);">1</div>
+      <div class="step-body">
+        <div class="step-title">Create a GitHub account and new repository</div>
+        <div class="step-desc">Go to <strong>github.com → New Repository</strong>. Name it (e.g. <code>my-app</code>). Set it to <strong>Public or Private</strong> (both work). Check <strong>"Add a README"</strong>.</div>
+        <div class="ui-step">📍 github.com → "+" icon top right → New Repository</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text);">2</div>
+      <div class="step-body">
+        <div class="step-title">Folder structure — keep frontend & backend separate</div>
+        <div class="step-desc">In your repo, create two folders. This keeps things clean.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">STRUCTURE</span></div>
+          <pre>my-app/
+├── <span class="fn">frontend/</span>       <span class="cm"># Your Next.js / React app</span>
+├── <span class="fn">backend/</span>        <span class="cm"># Your Express / FastAPI app</span>
+├── <span class="fn">.github/</span>
+│   └── <span class="fn">workflows/</span>  <span class="cm"># GitHub Actions YAML files go here</span>
+└── README.md</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text);">3</div>
+      <div class="step-body">
+        <div class="step-title">Add GitHub Secrets (for tokens & keys)</div>
+        <div class="step-desc">Secrets are like environment variables but stored safely in GitHub — never in your code. Go to: <strong>Repo → Settings → Secrets and variables → Actions → New repository secret</strong></div>
+        <div class="ui-step">📍 Settings → Secrets and variables → Actions → New repository secret</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SECRETS TO ADD</span></div>
+          <pre><span class="key">VERCEL_TOKEN</span>        <span class="cm"># Get from vercel.com/account/tokens</span>
+<span class="key">VERCEL_ORG_ID</span>       <span class="cm"># Get from vercel.json after first deploy</span>
+<span class="key">VERCEL_PROJECT_ID</span>   <span class="cm"># Get from vercel.json after first deploy</span>
+<span class="key">RENDER_API_KEY</span>      <span class="cm"># Get from render.com → Account → API Keys</span>
+<span class="key">RENDER_SERVICE_ID</span>   <span class="cm"># Get from Render service URL</span></pre>
+        </div>
+        <div class="tip warn">
+          <div class="tip-icon">⚠️</div>
+          <div class="tip-text"><strong>Never put secrets in your code.</strong> If you accidentally commit a token, revoke it immediately and generate a new one.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text);">4</div>
+      <div class="step-body">
+        <div class="step-title">Enable Branch Protection on main</div>
+        <div class="step-desc">This prevents anyone (including you) from pushing directly to main. Forces all code through CI first.</div>
+        <div class="ui-step">📍 Settings → Branches → Add branch protection rule → Branch name: main</div>
+        <div class="step-desc" style="margin-top:8px;">Check these boxes:
+          <br>✅ <strong>Require status checks to pass before merging</strong>
+          <br>✅ <strong>Require branches to be up to date before merging</strong>
+          <br>✅ <strong>Allow auto-merge</strong> (enables auto-merge after tests pass)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(0)">← Previous</button>
+    <button class="btn btn-next" onclick="show(2)">Next: Vercel →</button>
+  </div>
+</div>
+
+<!-- ─── 2: VERCEL ─── -->
+<div class="section" id="sec-2">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--green-d);border:1px solid var(--green-b)">🔺</div>
+    <div>
+      <div class="sec-number" style="color:var(--green)">Step 2</div>
+      <div class="sec-title">Vercel — Frontend Deploy</div>
+      <div class="sec-desc">Connect your frontend folder to Vercel for automatic staging + production deploys.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--green)">What is Vercel?</div>
+    <div class="what-text">Vercel hosts your <strong>frontend</strong> (Next.js, React, etc). When you connect it to GitHub, it <strong>automatically deploys every push</strong>. Each Pull Request gets its own unique preview URL — great for testing before merging.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">1</div>
+      <div class="step-body">
+        <div class="step-title">Sign up at vercel.com with your GitHub account</div>
+        <div class="ui-step">📍 vercel.com → "Continue with GitHub"</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">2</div>
+      <div class="step-body">
+        <div class="step-title">Import your GitHub repo</div>
+        <div class="step-desc">Click <strong>Add New → Project</strong> and select your repository. Vercel will auto-detect if it's a Next.js app.</div>
+        <div class="ui-step">📍 Dashboard → Add New → Project → Import Git Repository</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">3</div>
+      <div class="step-body">
+        <div class="step-title">Set the Root Directory to frontend/</div>
+        <div class="step-desc">Since your frontend is in a subfolder, tell Vercel where to look.</div>
+        <div class="ui-step">📍 Configure Project → Root Directory → click Edit → type "frontend"</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">4</div>
+      <div class="step-body">
+        <div class="step-title">Add environment variables</div>
+        <div class="step-desc">Add your frontend env vars here. You'll need at least the backend API URL.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">VERCEL ENV VARS</span></div>
+          <pre><span class="cm"># Add these in Vercel → Project Settings → Environment Variables</span>
+<span class="key">NEXT_PUBLIC_API_URL</span>=<span class="str">https://api.yourdomain.com</span>
+
+<span class="cm"># For staging (Preview environment), set:</span>
+<span class="key">NEXT_PUBLIC_API_URL</span>=<span class="str">https://api-staging.yourdomain.com</span></pre>
+        </div>
+        <div class="tip info">
+          <div class="tip-icon">ℹ️</div>
+          <div class="tip-text">Vercel has <strong>3 environments</strong>: Production (main branch), Preview (PRs), Development (local). You can set different env vars per environment.</div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">5</div>
+      <div class="step-body">
+        <div class="step-title">Get your Vercel token and IDs for GitHub Secrets</div>
+        <div class="step-desc">After your first deploy, Vercel creates a <code>vercel.json</code>. Run this in your frontend folder to get the IDs:</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="cm"># Install Vercel CLI globally</span>
+npm install -g vercel
+
+<span class="cm"># Login and link your project (run inside /frontend)</span>
+cd frontend
+vercel link
+
+<span class="cm"># This creates .vercel/project.json with your IDs</span>
+cat .vercel/project.json
+<span class="cm"># → copy "orgId" → VERCEL_ORG_ID secret</span>
+<span class="cm"># → copy "projectId" → VERCEL_PROJECT_ID secret</span></pre>
+        </div>
+        <div class="tip warn"><div class="tip-icon">⚠️</div><div class="tip-text">Add <strong>.vercel/</strong> to your <code>.gitignore</code> — don't commit those IDs directly.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(1)">← Previous</button>
+    <button class="btn btn-next" onclick="show(3)">Next: Render →</button>
+  </div>
+</div>
+
+<!-- ─── 3: RENDER ─── -->
+<div class="section" id="sec-3">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--cyan-d);border:1px solid var(--cyan-b)">🟦</div>
+    <div>
+      <div class="sec-number" style="color:var(--cyan)">Step 3</div>
+      <div class="sec-title">Render — Backend Deploy</div>
+      <div class="sec-desc">Connect your backend to Render for staging and production services.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--cyan)">What is Render?</div>
+    <div class="what-text">Render hosts your <strong>backend</strong> (Node.js, FastAPI, etc). Like Vercel but for servers. It watches your GitHub repo and <strong>auto-deploys on every push to main</strong>. You create two services: one for staging, one for production.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">1</div>
+      <div class="step-body">
+        <div class="step-title">Sign up at render.com with your GitHub account</div>
+        <div class="ui-step">📍 render.com → "Get Started for Free" → Connect GitHub</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">2</div>
+      <div class="step-body">
+        <div class="step-title">Create a Web Service for Staging</div>
+        <div class="step-desc">This is your <strong>testing backend</strong>. It connects to a staging database, not your real data.</div>
+        <div class="ui-step">📍 Dashboard → New → Web Service → Connect your repo</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">RENDER CONFIG — STAGING SERVICE</span></div>
+          <pre><span class="key">Name:</span>           <span class="str">my-app-backend-staging</span>
+<span class="key">Root Directory:</span> <span class="str">backend</span>
+<span class="key">Branch:</span>         <span class="str">main</span>
+<span class="key">Build Command:</span>  <span class="str">npm install</span>   <span class="cm"># or: pip install -r requirements.txt</span>
+<span class="key">Start Command:</span>  <span class="str">npm start</span>     <span class="cm"># or: uvicorn main:app --host 0.0.0.0</span>
+<span class="key">Environment:</span>    <span class="str">Node / Python</span></pre>
+        </div>
+        <div class="step-desc" style="margin-top:8px;">Add env vars for staging: <span class="tag t-cyan">NODE_ENV=staging</span> <span class="tag t-cyan">DATABASE_URL=staging-db-url</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">3</div>
+      <div class="step-body">
+        <div class="step-title">Create a second Web Service for Production</div>
+        <div class="step-desc">Same steps, different name and env vars pointing to your real production database.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">RENDER CONFIG — PRODUCTION SERVICE</span></div>
+          <pre><span class="key">Name:</span>           <span class="str">my-app-backend-prod</span>
+<span class="key">Root Directory:</span> <span class="str">backend</span>
+<span class="key">Branch:</span>         <span class="str">main</span>
+<span class="key">Auto-Deploy:</span>    <span class="str">No</span>  <span class="cm"># We'll trigger this via GitHub Actions manually</span></pre>
+        </div>
+        <div class="tip warn"><div class="tip-icon">⚠️</div><div class="tip-text">Set <strong>Auto-Deploy to "No"</strong> for production. You want GitHub Actions to control when production deploys, not every push.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">4</div>
+      <div class="step-body">
+        <div class="step-title">Get your Render API Key and Service ID</div>
+        <div class="ui-step">📍 Account Settings → API Keys → Create API Key → copy it</div>
+        <div class="ui-step">📍 Your Service → Settings → Service ID (in the URL) → copy it</div>
+        <div class="step-desc" style="margin-top:8px;">Add both to GitHub Secrets as <span class="tag t-cyan">RENDER_API_KEY</span> and <span class="tag t-cyan">RENDER_SERVICE_ID</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">5</div>
+      <div class="step-body">
+        <div class="step-title">Add a /health endpoint to your backend</div>
+        <div class="step-desc">This is a simple route that returns "OK". GitHub Actions will ping it after deploy to confirm the server is running.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">NODE.JS (Express)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="cm">// In your main server file</span>
+app.<span class="fn">get</span>(<span class="str">'/health'</span>, (req, res) => {
+  res.<span class="fn">json</span>({ status: <span class="str">'ok'</span>, time: <span class="kw">new</span> <span class="fn">Date</span>() });
+});</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">PYTHON (FastAPI)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="cm"># In your main.py</span>
+<span class="kw">@app</span>.<span class="fn">get</span>(<span class="str">"/health"</span>)
+<span class="kw">async def</span> <span class="fn">health</span>():
+    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ok"</span>}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(2)">← Previous</button>
+    <button class="btn btn-next" onclick="show(4)">Next: ESLint →</button>
+  </div>
+</div>
+
+<!-- ─── 4: ESLINT + PRETTIER ─── -->
+<div class="section" id="sec-4">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--purple-d);border:1px solid var(--purple-b)">🔍</div>
+    <div>
+      <div class="sec-number" style="color:var(--purple)">Step 4</div>
+      <div class="sec-title">ESLint + Prettier</div>
+      <div class="sec-desc">Catch code errors and enforce consistent formatting automatically.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--purple)">What are these?</div>
+    <div class="what-text">
+      <strong>ESLint</strong> = catches real bugs (unused variables, missing dependencies, bad patterns).<br>
+      <strong>Prettier</strong> = auto-formats your code (tabs, spaces, semicolons). No more arguing about style.<br><br>
+      When CI runs, if ESLint finds errors, the PR is <strong>blocked from merging</strong>.
+    </div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">1</div>
+      <div class="step-body">
+        <div class="step-title">Install ESLint + Prettier in your frontend</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL — inside /frontend</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>npm install --save-dev eslint prettier eslint-config-prettier eslint-plugin-react</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">2</div>
+      <div class="step-body">
+        <div class="step-title">Create config files in your frontend/ folder</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">.eslintrc.json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>{
+  <span class="key">"extends"</span>: [<span class="str">"react-app"</span>, <span class="str">"prettier"</span>],
+  <span class="key">"rules"</span>: {
+    <span class="key">"no-unused-vars"</span>: <span class="str">"warn"</span>,
+    <span class="key">"no-console"</span>: <span class="str">"warn"</span>
+  }
+}</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">.prettierrc</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>{
+  <span class="key">"semi"</span>: <span class="num">true</span>,
+  <span class="key">"singleQuote"</span>: <span class="num">true</span>,
+  <span class="key">"tabWidth"</span>: <span class="num">2</span>,
+  <span class="key">"trailingComma"</span>: <span class="str">"es5"</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">3</div>
+      <div class="step-body">
+        <div class="step-title">Add lint scripts to package.json</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">frontend/package.json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="key">"scripts"</span>: {
+  <span class="key">"lint"</span>:        <span class="str">"eslint src/**/*.{js,jsx,ts,tsx}"</span>,
+  <span class="key">"lint:fix"</span>:    <span class="str">"eslint src/**/*.{js,jsx,ts,tsx} --fix"</span>,
+  <span class="key">"format"</span>:      <span class="str">"prettier --write src/**/*.{js,jsx,ts,tsx}"</span>,
+  <span class="key">"format:check"</span>:<span class="str">"prettier --check src/**/*.{js,jsx,ts,tsx}"</span>
+}</pre>
+        </div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">Run <code>npm run lint</code> locally to test it works before committing.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(3)">← Previous</button>
+    <button class="btn btn-next" onclick="show(5)">Next: Unit Tests →</button>
+  </div>
+</div>
+
+<!-- ─── 5: UNIT TESTS ─── -->
+<div class="section" id="sec-5">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--amber-d);border:1px solid var(--amber-b)">🧪</div>
+    <div>
+      <div class="sec-number" style="color:var(--amber)">Step 5</div>
+      <div class="sec-title">Unit Tests — Vitest / Pytest</div>
+      <div class="sec-desc">Write basic tests for your functions. CI will run them on every branch push.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--amber)">What are unit tests?</div>
+    <div class="what-text">Unit tests check that individual functions do what they're supposed to. Example: a function that adds two numbers should return the correct sum. <strong>These run in seconds</strong> and catch bugs before they ever reach staging.</div>
+  </div>
+
+  <div class="div"></div>
+  <div style="font-weight:700;font-size:14px;margin-bottom:16px;color:var(--amber)">Frontend — Vitest (for React/Next.js)</div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">1</div>
+      <div class="step-body">
+        <div class="step-title">Install Vitest</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL — inside /frontend</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>npm install --save-dev vitest @testing-library/react @testing-library/jest-dom</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">2</div>
+      <div class="step-body">
+        <div class="step-title">Add test script to package.json</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">frontend/package.json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="key">"scripts"</span>: {
+  <span class="key">"test"</span>: <span class="str">"vitest run"</span>,
+  <span class="key">"test:watch"</span>: <span class="str">"vitest"</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">3</div>
+      <div class="step-body">
+        <div class="step-title">Write your first test (example)</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">frontend/src/utils/math.test.js</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="kw">import</span> { describe, it, expect } <span class="kw">from</span> <span class="str">'vitest'</span>
+<span class="kw">import</span> { add } <span class="kw">from</span> <span class="str">'./math'</span>
+
+<span class="fn">describe</span>(<span class="str">'add function'</span>, () => {
+  <span class="fn">it</span>(<span class="str">'adds two numbers correctly'</span>, () => {
+    <span class="fn">expect</span>(<span class="fn">add</span>(<span class="num">2</span>, <span class="num">3</span>)).<span class="fn">toBe</span>(<span class="num">5</span>)
+  })
+})</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <div style="font-weight:700;font-size:14px;margin-bottom:16px;color:var(--amber)">Backend — Pytest (for FastAPI/Python)</div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">1</div>
+      <div class="step-body">
+        <div class="step-title">Install Pytest</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL — inside /backend</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>pip install pytest pytest-asyncio httpx</pre>
+        </div>
+        <div class="step-desc" style="margin-top:6px;">Add these to your <code>requirements.txt</code> as well.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">2</div>
+      <div class="step-body">
+        <div class="step-title">Write your first test</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">backend/tests/test_health.py</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="kw">from</span> fastapi.testclient <span class="kw">import</span> TestClient
+<span class="kw">from</span> main <span class="kw">import</span> app
+
+client = <span class="fn">TestClient</span>(app)
+
+<span class="kw">def</span> <span class="fn">test_health_check</span>():
+    response = client.<span class="fn">get</span>(<span class="str">"/health"</span>)
+    <span class="kw">assert</span> response.status_code == <span class="num">200</span>
+    <span class="kw">assert</span> response.<span class="fn">json</span>()[<span class="str">"status"</span>] == <span class="str">"ok"</span></pre>
+        </div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">Run <code>pytest</code> in your backend folder to confirm it works before setting up CI.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(4)">← Previous</button>
+    <button class="btn btn-next" onclick="show(6)">Next: Branch CI →</button>
+  </div>
+</div>
+
+<!-- ─── 6: BRANCH CI ─── -->
+<div class="section" id="sec-6">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--purple-d);border:1px solid var(--purple-b)">⚡</div>
+    <div>
+      <div class="sec-number" style="color:var(--purple)">Step 6</div>
+      <div class="sec-title">Branch CI — ci.yml</div>
+      <div class="sec-desc">The main workflow. Runs lint + tests on every branch push. Auto-merges if all pass.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--purple)">What is this file?</div>
+    <div class="what-text">This is a <strong>GitHub Actions workflow file</strong>. It's a YAML file that tells GitHub: "whenever someone pushes code, run these steps automatically." It lives in <code>.github/workflows/ci.yml</code> in your repo.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">1</div>
+      <div class="step-body">
+        <div class="step-title">Create the workflows folder and ci.yml file</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL — repo root</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre>mkdir -p .github/workflows
+touch .github/workflows/ci.yml</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">2</div>
+      <div class="step-body">
+        <div class="step-title">Paste this into ci.yml</div>
+        <div class="file-box">
+          <div class="file-path">📄 .github/workflows/ci.yml</div>
+          <pre style="padding:16px;font-size:11.5px;line-height:1.8;color:#c9d1d9;">
+<span class="key">name:</span> <span class="str">Branch CI</span>
+
+<span class="key">on:</span>
+  <span class="key">push:</span>
+    <span class="key">branches-ignore:</span>
+      - <span class="str">main</span>        <span class="cm"># Don't run on main (deploy.yml handles that)</span>
+  <span class="key">pull_request:</span>
+    <span class="key">branches:</span>
+      - <span class="str">main</span>        <span class="cm"># Run when PR targets main</span>
+
+<span class="key">jobs:</span>
+
+  <span class="cm"># ── Frontend Tests ──────────────────────</span>
+  <span class="key">frontend:</span>
+    <span class="key">name:</span> <span class="str">Frontend — Lint + Test + Build</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="str">Checkout code</span>
+        <span class="key">uses:</span> <span class="str">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="str">Setup Node.js</span>
+        <span class="key">uses:</span> <span class="str">actions/setup-node@v4</span>
+        <span class="key">with:</span>
+          <span class="key">node-version:</span> <span class="str">'20'</span>
+          <span class="key">cache:</span> <span class="str">'npm'</span>
+          <span class="key">cache-dependency-path:</span> <span class="str">frontend/package-lock.json</span>
+
+      - <span class="key">name:</span> <span class="str">Install dependencies</span>
+        <span class="key">run:</span> <span class="str">npm ci</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Lint check</span>
+        <span class="key">run:</span> <span class="str">npm run lint</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Format check</span>
+        <span class="key">run:</span> <span class="str">npm run format:check</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Run unit tests</span>
+        <span class="key">run:</span> <span class="str">npm test</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Build check</span>
+        <span class="key">run:</span> <span class="str">npm run build</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+  <span class="cm"># ── Backend Tests ──────────────────────</span>
+  <span class="key">backend:</span>
+    <span class="key">name:</span> <span class="str">Backend — Test</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="str">Checkout code</span>
+        <span class="key">uses:</span> <span class="str">actions/checkout@v4</span>
+
+      - <span class="cm"># For Python/FastAPI backend:</span>
+        <span class="key">name:</span> <span class="str">Setup Python</span>
+        <span class="key">uses:</span> <span class="str">actions/setup-python@v5</span>
+        <span class="key">with:</span>
+          <span class="key">python-version:</span> <span class="str">'3.11'</span>
+
+      - <span class="key">name:</span> <span class="str">Install dependencies</span>
+        <span class="key">run:</span> <span class="str">pip install -r requirements.txt</span>
+        <span class="key">working-directory:</span> <span class="str">./backend</span>
+
+      - <span class="key">name:</span> <span class="str">Run tests</span>
+        <span class="key">run:</span> <span class="str">pytest</span>
+        <span class="key">working-directory:</span> <span class="str">./backend</span>
+
+  <span class="cm"># ── Auto-merge if both jobs pass ───────</span>
+  <span class="key">auto-merge:</span>
+    <span class="key">name:</span> <span class="str">Auto-merge PR</span>
+    <span class="key">needs:</span> [<span class="str">frontend</span>, <span class="str">backend</span>]
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">if:</span> <span class="str">github.event_name == 'pull_request'</span>
+
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="str">Enable auto-merge</span>
+        <span class="key">run:</span> <span class="str">gh pr merge --auto --squash "${{ github.event.pull_request.number }}"</span>
+        <span class="key">env:</span>
+          <span class="key">GH_TOKEN:</span> <span class="str">${{ secrets.GITHUB_TOKEN }}</span></pre>
+        </div>
+        <div class="tip info"><div class="tip-icon">ℹ️</div><div class="tip-text"><strong>GITHUB_TOKEN</strong> is automatically available in every workflow — you don't need to create it.</div></div>
+        <div class="tip warn"><div class="tip-icon">⚠️</div><div class="tip-text">If your backend is Node.js, replace the Python steps with <code>actions/setup-node</code> + <code>npm ci</code> + <code>npm test</code>.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple-d);color:var(--purple)">3</div>
+      <div class="step-body">
+        <div class="step-title">Add ci as a required status check in branch protection</div>
+        <div class="step-desc">Go back to <strong>Settings → Branches → main → Edit</strong>. Under "Require status checks", search for and add: <span class="tag t-purple">frontend</span> <span class="tag t-purple">backend</span></div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">Now any PR where tests fail will be blocked. PRs where tests pass will auto-merge.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(5)">← Previous</button>
+    <button class="btn btn-next" onclick="show(7)">Next: Playwright →</button>
+  </div>
+</div>
+
+<!-- ─── 7: PLAYWRIGHT ─── -->
+<div class="section" id="sec-7">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--cyan-d);border:1px solid var(--cyan-b)">🎭</div>
+    <div>
+      <div class="sec-number" style="color:var(--cyan)">Step 7</div>
+      <div class="sec-title">Playwright — E2E Tests</div>
+      <div class="sec-desc">Test your full app in a real browser after it's deployed to staging.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--cyan)">What is E2E testing?</div>
+    <div class="what-text"><strong>End-to-End (E2E)</strong> testing opens your actual app in a browser and simulates what a user does — click a button, fill a form, check the result. Playwright does this automatically. It runs <strong>after</strong> your app is deployed to staging.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">1</div>
+      <div class="step-body">
+        <div class="step-title">Install Playwright in your frontend</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL — inside /frontend</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="cm"># Install Playwright</span>
+npm init playwright@latest
+
+<span class="cm"># Choose: TypeScript or JavaScript, tests/ folder, GitHub Actions: Yes</span>
+<span class="cm"># Then install browsers:</span>
+npx playwright install --with-deps chromium firefox</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">2</div>
+      <div class="step-body">
+        <div class="step-title">Write your first E2E test</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">frontend/tests/home.spec.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>
+
+<span class="fn">test</span>(<span class="str">'homepage loads correctly'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'/'</span>)   <span class="cm">// baseURL set in config</span>
+  <span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveTitle</span>(<span class="str">/My App/</span>)
+})
+
+<span class="fn">test</span>(<span class="str">'user can click the main button'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'/'</span>)
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'text=Get Started'</span>)
+  <span class="kw">await</span> <span class="fn">expect</span>(page).<span class="fn">toHaveURL</span>(<span class="str">/dashboard/</span>)
+})</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--cyan-d);color:var(--cyan)">3</div>
+      <div class="step-body">
+        <div class="step-title">Create playwright.yml workflow</div>
+        <div class="file-box">
+          <div class="file-path">📄 .github/workflows/playwright.yml</div>
+          <pre style="padding:16px;font-size:11.5px;line-height:1.8;color:#c9d1d9;">
+<span class="key">name:</span> <span class="str">Playwright E2E</span>
+
+<span class="key">on:</span>
+  <span class="key">workflow_run:</span>             <span class="cm"># Triggers AFTER staging deploy finishes</span>
+    <span class="key">workflows:</span> [<span class="str">"Deploy Staging"</span>]
+    <span class="key">types:</span> [<span class="str">completed</span>]
+
+<span class="key">jobs:</span>
+  <span class="key">e2e:</span>
+    <span class="key">name:</span> <span class="str">E2E Tests — Staging</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">if:</span> <span class="str">github.event.workflow_run.conclusion == 'success'</span>
+
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="str">Checkout</span>
+        <span class="key">uses:</span> <span class="str">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="str">Setup Node</span>
+        <span class="key">uses:</span> <span class="str">actions/setup-node@v4</span>
+        <span class="key">with:</span>
+          <span class="key">node-version:</span> <span class="str">'20'</span>
+
+      - <span class="key">name:</span> <span class="str">Install deps</span>
+        <span class="key">run:</span> <span class="str">npm ci</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Install Playwright browsers</span>
+        <span class="key">run:</span> <span class="str">npx playwright install --with-deps chromium firefox</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+
+      - <span class="key">name:</span> <span class="str">Run E2E tests against staging URL</span>
+        <span class="key">run:</span> <span class="str">npx playwright test</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+        <span class="key">env:</span>
+          <span class="key">BASE_URL:</span> <span class="str">https://staging.yourdomain.com</span>
+
+      - <span class="key">name:</span> <span class="str">Upload HTML test report (on failure)</span>
+        <span class="key">if:</span> <span class="str">failure()</span>
+        <span class="key">uses:</span> <span class="str">actions/upload-artifact@v4</span>
+        <span class="key">with:</span>
+          <span class="key">name:</span> <span class="str">playwright-report</span>
+          <span class="key">path:</span> <span class="str">frontend/playwright-report/</span></pre>
+        </div>
+        <div class="tip info"><div class="tip-icon">ℹ️</div><div class="tip-text">The report artifact lets you download screenshots and traces to debug exactly which test failed and why.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(6)">← Previous</button>
+    <button class="btn btn-next" onclick="show(8)">Next: Manual Approval →</button>
+  </div>
+</div>
+
+<!-- ─── 8: MANUAL APPROVAL ─── -->
+<div class="section" id="sec-8">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--amber-d);border:1px solid var(--amber-b)">🔒</div>
+    <div>
+      <div class="sec-number" style="color:var(--amber)">Step 8</div>
+      <div class="sec-title">Manual Approval Gate</div>
+      <div class="sec-desc">Make GitHub pause before deploying to production — until a human approves.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--amber)">How does it work?</div>
+    <div class="what-text">GitHub has a feature called <strong>Environments</strong>. You create one called "production" and add yourself as a required reviewer. When the pipeline reaches the production deploy step, <strong>it pauses and emails you</strong>. You log in and click Approve or Reject.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">1</div>
+      <div class="step-body">
+        <div class="step-title">Create a "production" Environment in GitHub</div>
+        <div class="ui-step">📍 Repo → Settings → Environments → New environment → name it "production"</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">2</div>
+      <div class="step-body">
+        <div class="step-title">Add yourself as a Required Reviewer</div>
+        <div class="step-desc">Under the "production" environment settings, enable <strong>Required reviewers</strong> and add your GitHub username.</div>
+        <div class="ui-step">📍 Environment "production" → Required reviewers → Add your username → Save</div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">GitHub will now email you every time a deploy is waiting for approval. You'll see a big "Review deployments" button.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--amber-d);color:var(--amber)">3</div>
+      <div class="step-body">
+        <div class="step-title">Use this environment in your deploy workflow</div>
+        <div class="step-desc">In your deploy-production.yml (next step), you'll add <code>environment: production</code> to the job. That single line activates the approval gate automatically.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">WORKFLOW SNIPPET</span></div>
+          <pre><span class="key">jobs:</span>
+  <span class="key">deploy-prod:</span>
+    <span class="key">name:</span> <span class="str">Deploy to Production</span>
+    <span class="key">environment:</span> <span class="str">production</span>   <span class="cm"># ← This one line enables the approval gate</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">steps:</span>
+      <span class="cm"># ... deploy steps</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(7)">← Previous</button>
+    <button class="btn btn-next" onclick="show(9)">Next: Deploy Workflow →</button>
+  </div>
+</div>
+
+<!-- ─── 9: DEPLOY ─── -->
+<div class="section" id="sec-9">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--green-d);border:1px solid var(--green-b)">🚀</div>
+    <div>
+      <div class="sec-number" style="color:var(--green)">Step 9</div>
+      <div class="sec-title">Deploy Workflows</div>
+      <div class="sec-desc">The final workflows — staging auto-deploy and production deploy with approval gate.</div>
+    </div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">1</div>
+      <div class="step-body">
+        <div class="step-title">Create deploy-staging.yml</div>
+        <div class="step-desc">Runs on every merge to main. Deploys to Vercel Preview + Render Staging automatically.</div>
+        <div class="file-box">
+          <div class="file-path">📄 .github/workflows/deploy-staging.yml</div>
+          <pre style="padding:16px;font-size:11.5px;line-height:1.8;color:#c9d1d9;">
+<span class="key">name:</span> <span class="str">Deploy Staging</span>
+
+<span class="key">on:</span>
+  <span class="key">push:</span>
+    <span class="key">branches:</span> [<span class="str">main</span>]
+
+<span class="key">jobs:</span>
+  <span class="key">deploy-frontend-staging:</span>
+    <span class="key">name:</span> <span class="str">Deploy Frontend → Vercel Staging</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">steps:</span>
+      - <span class="key">uses:</span> <span class="str">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="str">Deploy to Vercel (preview)</span>
+        <span class="key">run:</span> <span class="str">npx vercel --token=$VERCEL_TOKEN</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+        <span class="key">env:</span>
+          <span class="key">VERCEL_ORG_ID:</span>     <span class="str">${{ secrets.VERCEL_ORG_ID }}</span>
+          <span class="key">VERCEL_PROJECT_ID:</span> <span class="str">${{ secrets.VERCEL_PROJECT_ID }}</span>
+          <span class="key">VERCEL_TOKEN:</span>      <span class="str">${{ secrets.VERCEL_TOKEN }}</span>
+
+  <span class="key">deploy-backend-staging:</span>
+    <span class="key">name:</span> <span class="str">Deploy Backend → Render Staging</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="str">Trigger Render staging deploy</span>
+        <span class="key">run:</span> <span class="str">|
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            "https://api.render.com/v1/services/${{ secrets.RENDER_STAGING_SERVICE_ID }}/deploys" \
+            -d '{}'</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">2</div>
+      <div class="step-body">
+        <div class="step-title">Create deploy-production.yml</div>
+        <div class="step-desc">Triggered after E2E passes. Pauses for manual approval. Then deploys to Vercel prod + Render prod.</div>
+        <div class="file-box">
+          <div class="file-path">📄 .github/workflows/deploy-production.yml</div>
+          <pre style="padding:16px;font-size:11.5px;line-height:1.8;color:#c9d1d9;">
+<span class="key">name:</span> <span class="str">Deploy Production</span>
+
+<span class="key">on:</span>
+  <span class="key">workflow_run:</span>
+    <span class="key">workflows:</span> [<span class="str">"Playwright E2E"</span>]
+    <span class="key">types:</span> [<span class="str">completed</span>]
+
+<span class="key">jobs:</span>
+  <span class="key">deploy-prod:</span>
+    <span class="key">name:</span> <span class="str">Deploy to Production</span>
+    <span class="key">environment:</span> <span class="str">production</span>   <span class="cm"># ← Approval gate activates here</span>
+    <span class="key">runs-on:</span> <span class="str">ubuntu-latest</span>
+    <span class="key">if:</span> <span class="str">github.event.workflow_run.conclusion == 'success'</span>
+
+    <span class="key">steps:</span>
+      - <span class="key">uses:</span> <span class="str">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="str">Deploy Frontend → Vercel Production</span>
+        <span class="key">run:</span> <span class="str">npx vercel --prod --token=$VERCEL_TOKEN</span>
+        <span class="key">working-directory:</span> <span class="str">./frontend</span>
+        <span class="key">env:</span>
+          <span class="key">VERCEL_ORG_ID:</span>     <span class="str">${{ secrets.VERCEL_ORG_ID }}</span>
+          <span class="key">VERCEL_PROJECT_ID:</span> <span class="str">${{ secrets.VERCEL_PROJECT_ID }}</span>
+          <span class="key">VERCEL_TOKEN:</span>      <span class="str">${{ secrets.VERCEL_TOKEN }}</span>
+
+      - <span class="key">name:</span> <span class="str">Deploy Backend → Render Production</span>
+        <span class="key">run:</span> <span class="str">|
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            "https://api.render.com/v1/services/${{ secrets.RENDER_PROD_SERVICE_ID }}/deploys" \
+            -d '{}'</span>
+
+      - <span class="key">name:</span> <span class="str">Smoke test — verify production is up</span>
+        <span class="key">run:</span> <span class="str">|
+          sleep 30
+          curl --fail https://api.yourdomain.com/health || exit 1</span></pre>
+        </div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">The smoke test at the end pings your <code>/health</code> endpoint. If it fails, the workflow fails and you know immediately.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(8)">← Previous</button>
+    <button class="btn btn-next" onclick="show(10)">Next: Dependabot →</button>
+  </div>
+</div>
+
+<!-- ─── 10: DEPENDABOT ─── -->
+<div class="section" id="sec-10">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--orange-d);border:1px solid var(--orange-b)">🤖</div>
+    <div>
+      <div class="sec-number" style="color:var(--orange)">Step 10</div>
+      <div class="sec-title">Dependabot — Auto Dependency Updates</div>
+      <div class="sec-desc">GitHub automatically opens PRs when your packages have security vulnerabilities.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--orange)">What is Dependabot?</div>
+    <div class="what-text">Dependabot scans your <code>package.json</code> and <code>requirements.txt</code> weekly. When it finds a vulnerability or outdated package, it <strong>automatically opens a PR to fix it</strong>. You just review and merge. Completely free, built into GitHub.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--orange-d);color:var(--orange)">1</div>
+      <div class="step-body">
+        <div class="step-title">Create dependabot.yml</div>
+        <div class="file-box">
+          <div class="file-path">📄 .github/dependabot.yml</div>
+          <pre style="padding:16px;font-size:11.5px;line-height:1.8;color:#c9d1d9;">
+<span class="key">version:</span> <span class="num">2</span>
+<span class="key">updates:</span>
+
+  <span class="cm"># Frontend npm packages</span>
+  - <span class="key">package-ecosystem:</span> <span class="str">"npm"</span>
+    <span class="key">directory:</span> <span class="str">"/frontend"</span>
+    <span class="key">schedule:</span>
+      <span class="key">interval:</span> <span class="str">"weekly"</span>
+    <span class="key">open-pull-requests-limit:</span> <span class="num">5</span>
+
+  <span class="cm"># Backend Python packages</span>
+  - <span class="key">package-ecosystem:</span> <span class="str">"pip"</span>
+    <span class="key">directory:</span> <span class="str">"/backend"</span>
+    <span class="key">schedule:</span>
+      <span class="key">interval:</span> <span class="str">"weekly"</span>
+    <span class="key">open-pull-requests-limit:</span> <span class="num">5</span>
+
+  <span class="cm"># GitHub Actions versions</span>
+  - <span class="key">package-ecosystem:</span> <span class="str">"github-actions"</span>
+    <span class="key">directory:</span> <span class="str">"/"</span>
+    <span class="key">schedule:</span>
+      <span class="key">interval:</span> <span class="str">"monthly"</span></pre>
+        </div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">That's it. Commit this file and Dependabot activates automatically. Check back in a week for your first auto-PRs.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(9)">← Previous</button>
+    <button class="btn btn-next" onclick="show(11)">Next: Uptime Monitor →</button>
+  </div>
+</div>
+
+<!-- ─── 11: BETTERSTACK ─── -->
+<div class="section" id="sec-11">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--pink-d);border:1px solid var(--pink-b)">📡</div>
+    <div>
+      <div class="sec-number" style="color:var(--pink)">Step 11</div>
+      <div class="sec-title">BetterStack — Uptime Monitoring</div>
+      <div class="sec-desc">Get alerted instantly if your production site or API goes down.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--pink)">What is this?</div>
+    <div class="what-text">BetterStack pings your live URLs <strong>every minute</strong>. If your site is down for more than 1 minute, it emails (and optionally Slacks) you immediately. The free tier covers everything you need.</div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--pink-d);color:var(--pink)">1</div>
+      <div class="step-body">
+        <div class="step-title">Sign up at betterstack.com/uptime</div>
+        <div class="ui-step">📍 betterstack.com → Uptime → Free plan → Sign up</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--pink-d);color:var(--pink)">2</div>
+      <div class="step-body">
+        <div class="step-title">Add your two production URLs as monitors</div>
+        <div class="ui-step">📍 Dashboard → New Monitor → URL monitor</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">MONITORS TO CREATE</span></div>
+          <pre><span class="cm"># Monitor 1 — Frontend</span>
+<span class="key">URL:</span>      <span class="str">https://yourdomain.com</span>
+<span class="key">Check every:</span> <span class="str">1 minute</span>
+
+<span class="cm"># Monitor 2 — Backend health endpoint</span>
+<span class="key">URL:</span>      <span class="str">https://api.yourdomain.com/health</span>
+<span class="key">Check every:</span> <span class="str">1 minute</span>
+<span class="key">Expected response:</span> <span class="str">{"status":"ok"}</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--pink-d);color:var(--pink)">3</div>
+      <div class="step-body">
+        <div class="step-title">Set up email (and optional Slack) alerts</div>
+        <div class="ui-step">📍 Alert policies → On-call → Add your email</div>
+        <div class="tip ok"><div class="tip-icon">🎉</div><div class="tip-text"><strong>Your CI/CD pipeline is complete!</strong> You now have fully automated testing, staging deploys, manual approval, production deploys, and uptime monitoring.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <div style="background:var(--green-d);border:1px solid var(--green-b);border-radius:12px;padding:20px 22px;">
+    <div style="font-size:15px;font-weight:800;color:var(--green);margin-bottom:10px;">✅ Pipeline Complete — Summary</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);line-height:2;">
+      1. Developer pushes feature branch<br>
+      2. GitHub Actions runs lint + unit tests on that branch<br>
+      3. Tests pass → PR auto-merges to main<br>
+      4. deploy-staging.yml fires → Vercel + Render staging deploy<br>
+      5. Playwright E2E tests run against staging URL<br>
+      6. E2E passes → deploy-production.yml pauses for approval<br>
+      7. You get an email → log in → click Approve<br>
+      8. Vercel + Render production deploy fires<br>
+      9. Smoke test confirms /health is responding<br>
+      10. BetterStack monitors 24/7 from here
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(10)">← Previous</button>
+    <button class="btn btn-next btn-disabled">✅ Complete</button>
+  </div>
+</div>
+
+</div><!-- /content -->
+</main>
+
+<script>
+const total = 11;
+let current = 0;
+
+function show(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + n).classList.add('active');
+  document.querySelectorAll('.nav-item')[n].classList.add('active');
+  current = n;
+  const pct = Math.round((n / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = n + ' of ' + total + ' complete';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return false;
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1800);
+  });
+}
+</script>
+</body>
+</html>
