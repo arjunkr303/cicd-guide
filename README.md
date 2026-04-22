@@ -22,7 +22,7 @@ This repository contains a standalone, single-page interactive HTML guide that t
 > [!IMPORTANT]
 > This is an example workflow; it should be adapted according to your specific use cases and project requirements.
 
-[website](https://cicd-guide.vercel.app/)
+[![Live Guide](https://img.shields.io/badge/LIVE_GUIDE-Visit_Now-blue?style=for-the-badge&logo=vercel)](https://cicd-guide.vercel.app/)
 
 ---
 
