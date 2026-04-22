@@ -22,7 +22,7 @@ This repository contains a standalone, single-page interactive HTML guide that t
 > [!IMPORTANT]
 > This is an example workflow; it should be adapted according to your specific use cases and project requirements.
 
-[Website](https://cicd-guide.vercel.app/)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/cicd-guide)
 
 ---
 
