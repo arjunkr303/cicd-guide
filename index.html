@@ -499,39 +499,45 @@ pre .val{color:#a5d6ff;}
       <div class="nav-dot" style="background:#34c98a"></div> 2 · Vercel (Frontend)
     </a>
     <a class="nav-item" onclick="show(3)" href="#">
-      <div class="nav-dot" style="background:#2ec4d4"></div> 3 · Render (Backend)
+      <div class="nav-dot" style="background:#34c98a"></div> 3 · Vercel (Staging/Prod)
     </a>
     <a class="nav-item" onclick="show(4)" href="#">
-      <div class="nav-dot" style="background:#9b72f5"></div> 4 · ESLint + Prettier
+      <div class="nav-dot" style="background:#9b72f5"></div> 4 · GitHub Token/Secrets
     </a>
     <a class="nav-item" onclick="show(5)" href="#">
-      <div class="nav-dot" style="background:#f0a444"></div> 5 · Unit Tests
+      <div class="nav-dot" style="background:#2ec4d4"></div> 5 · Render (Backend)
+    </a>
+    <a class="nav-item" onclick="show(6)" href="#">
+      <div class="nav-dot" style="background:#9b72f5"></div> 6 · ESLint + Prettier
+    </a>
+    <a class="nav-item" onclick="show(7)" href="#">
+      <div class="nav-dot" style="background:#f0a444"></div> 7 · Unit Tests
     </a>
 
     <div class="nav-group-label">CI Workflows</div>
-    <a class="nav-item" onclick="show(6)" href="#">
-      <div class="nav-dot" style="background:#9b72f5"></div> 6 · Branch CI (ci.yml)
-    </a>
-    <a class="nav-item" onclick="show(7)" href="#">
-      <div class="nav-dot" style="background:#2ec4d4"></div> 7 · Playwright E2E
-    </a>
     <a class="nav-item" onclick="show(8)" href="#">
-      <div class="nav-dot" style="background:#f0a444"></div> 8 · Manual Approval
+      <div class="nav-dot" style="background:#9b72f5"></div> 8 · Branch CI (ci.yml)
     </a>
     <a class="nav-item" onclick="show(9)" href="#">
-      <div class="nav-dot" style="background:#34c98a"></div> 9 · Deploy Workflow
+      <div class="nav-dot" style="background:#2ec4d4"></div> 9 · Playwright E2E
+    </a>
+    <a class="nav-item" onclick="show(10)" href="#">
+      <div class="nav-dot" style="background:#f0a444"></div> 10 · Manual Approval
+    </a>
+    <a class="nav-item" onclick="show(11)" href="#">
+      <div class="nav-dot" style="background:#34c98a"></div> 11 · Deploy Workflow
     </a>
 
     <div class="nav-group-label">Extras</div>
-    <a class="nav-item" onclick="show(10)" href="#">
-      <div class="nav-dot" style="background:#f97316"></div> 10 · Dependabot
+    <a class="nav-item" onclick="show(12)" href="#">
+      <div class="nav-dot" style="background:#f97316"></div> 12 · Dependabot
     </a>
-    <a class="nav-item" onclick="show(11)" href="#">
-      <div class="nav-dot" style="background:#ec4899"></div> 11 · Uptime Monitor
+    <a class="nav-item" onclick="show(13)" href="#">
+      <div class="nav-dot" style="background:#ec4899"></div> 13 · Uptime Monitor
     </a>
   </nav>
   <div>
-    <div class="progress-label" id="prog-label">0 of 11 complete</div>
+    <div class="progress-label" id="prog-label">0 of 13 complete</div>
     <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
   </div>
 </aside>
@@ -808,16 +814,206 @@ cat .vercel/project.json
 
   <div class="nav-btns">
     <button class="btn btn-prev" onclick="show(1)">← Previous</button>
-    <button class="btn btn-next" onclick="show(3)">Next: Render →</button>
+    <button class="btn btn-next" onclick="show(3)">Next: Staging vs Prod →</button>
   </div>
 </div>
 
-<!-- ─── 3: RENDER ─── -->
+<!-- ─── 3: VERCEL STAGING VS PRODUCTION ─── -->
 <div class="section" id="sec-3">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:var(--green-d);border:1px solid var(--green-b)">🔀</div>
+    <div>
+      <div class="sec-number" style="color:var(--green)">Step 3</div>
+      <div class="sec-title">Vercel — Staging vs Production</div>
+      <div class="sec-desc">How Vercel handles two separate environments from one repo — no extra project needed.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--green)">Good news — Vercel does this automatically</div>
+    <div class="what-text">
+      You do <strong>not</strong> need to create two separate Vercel projects.<br><br>
+      <strong>Production</strong> = deploys from the <code>main</code> branch → your live domain<br>
+      <strong>Preview (Staging)</strong> = deploys from every PR → unique preview URL per PR<br><br>
+      Each environment gets its own env vars so staging points to the staging backend and production points to the real backend.
+    </div>
+  </div>
+
+  <div class="steps-list">
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">1</div>
+      <div class="step-body">
+        <div class="step-title">Understand Vercel's 3 environments</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">VERCEL ENVIRONMENTS</span></div>
+          <pre><span class="key">Production</span>   <span class="cm"># push/merge to main → yourdomain.com (live site)</span>
+<span class="key">Preview</span>      <span class="cm"># every Pull Request → abc123.vercel.app (= your staging)</span>
+<span class="key">Development</span>  <span class="cm"># local dev with vercel dev → localhost:3000</span></pre>
+        </div>
+        <div class="tip info"><div class="tip-icon">ℹ️</div><div class="tip-text"><strong>Preview IS your staging.</strong> Every PR automatically gets a fresh isolated deploy with its own URL — no extra setup needed.</div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">2</div>
+      <div class="step-body">
+        <div class="step-title">Set different env vars per environment</div>
+        <div class="step-desc">Go to <strong>Vercel → Project → Settings → Environment Variables</strong>. For each variable you can choose which environment(s) it applies to.</div>
+        <div class="ui-step">📍 Vercel → your project → Settings → Environment Variables → Add</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">ENV VAR SETUP</span></div>
+          <pre><span class="cm"># For Production environment only:</span>
+<span class="key">NEXT_PUBLIC_API_URL</span> = <span class="str">https://api.yourdomain.com</span>
+
+<span class="cm"># For Preview (Staging) environment only:</span>
+<span class="key">NEXT_PUBLIC_API_URL</span> = <span class="str">https://my-app-backend-staging.onrender.com</span></pre>
+        </div>
+        <div class="tip info"><div class="tip-icon">ℹ️</div><div class="tip-text">When adding the variable, Vercel shows 3 checkboxes: <strong>Production</strong>, <strong>Preview</strong>, <strong>Development</strong>. Uncheck the ones that don't apply.</div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">3</div>
+      <div class="step-body">
+        <div class="step-title">Set your Production Branch</div>
+        <div class="step-desc">Make sure Vercel knows <code>main</code> is your production branch.</div>
+        <div class="ui-step">📍 Vercel → Settings → Git → Production Branch → set to "main"</div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">That's it. Every merge to <strong>main</strong> → production deploy. Every PR → preview/staging deploy. Two environments, zero extra projects.</div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:var(--green-d);color:var(--green)">4</div>
+      <div class="step-body">
+        <div class="step-title">Find your staging Preview URL</div>
+        <div class="step-desc">After you open a PR, Vercel posts the staging URL as a comment on the PR itself. You can also find it in:</div>
+        <div class="ui-step">📍 Vercel → Deployments tab → filter by "Preview" → copy the URL</div>
+        <div class="step-desc" style="margin-top:8px;">This URL is what you'll pass to Playwright E2E tests as <span class="tag t-green">BASE_URL</span> in your workflow.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(2)">← Previous</button>
+    <button class="btn btn-next" onclick="show(4)">Next: GitHub Token →</button>
+  </div>
+</div>
+
+<!-- ─── 4: GITHUB TOKEN & SECRETS ─── -->
+<div class="section" id="sec-4">
+  <div class="sec-header">
+    <div class="sec-icon" style="background:rgba(226,232,240,.07);border:1px solid rgba(226,232,240,.15)">🔑</div>
+    <div>
+      <div class="sec-number" style="color:var(--dim)">Step 4</div>
+      <div class="sec-title">GitHub Token & Secrets</div>
+      <div class="sec-desc">How to generate API tokens from each service and store them safely in GitHub.</div>
+    </div>
+  </div>
+
+  <div class="what-box">
+    <div class="what-label" style="color:var(--dim)">What are GitHub Secrets?</div>
+    <div class="what-text">
+      GitHub Secrets are encrypted environment variables stored in your repo. Your workflow YAML files reference them as <code>${{ secrets.SECRET_NAME }}</code> — they are <strong>never visible in logs or code</strong>.<br><br>
+      You need to generate tokens from Vercel and Render first, then paste them here.
+    </div>
+  </div>
+
+  <div class="steps-list">
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text)">1</div>
+      <div class="step-body">
+        <div class="step-title">Get your Vercel Token</div>
+        <div class="ui-step">📍 vercel.com → click your Avatar (top right) → Settings → Tokens → Create Token</div>
+        <div class="step-desc" style="margin-top:8px;">Give it a name like <code>github-actions</code>. Set expiry to <strong>No expiration</strong>. Copy the token — you only see it once.</div>
+        <div class="tip warn"><div class="tip-icon">⚠️</div><div class="tip-text">Copy it immediately — Vercel only shows it once. If you lose it, you have to generate a new one.</div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text)">2</div>
+      <div class="step-body">
+        <div class="step-title">Get your Vercel Org ID and Project ID</div>
+        <div class="step-desc">Run this in your terminal inside the <code>frontend/</code> folder:</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TERMINAL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="cm"># Install Vercel CLI if not already installed</span>
+npm install -g vercel
+
+<span class="cm"># Link your project (run inside frontend/)</span>
+cd frontend
+vercel link
+
+<span class="cm"># Read the generated file</span>
+cat .vercel/project.json</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">OUTPUT — project.json</span></div>
+          <pre>{
+  <span class="key">"orgId"</span>:     <span class="str">"team_xxxxxxxxxxxxxxxx"</span>,  <span class="cm">← VERCEL_ORG_ID</span>
+  <span class="key">"projectId"</span>: <span class="str">"prj_xxxxxxxxxxxxxxxx"</span>   <span class="cm">← VERCEL_PROJECT_ID</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text)">3</div>
+      <div class="step-body">
+        <div class="step-title">Get your Render API Key</div>
+        <div class="ui-step">📍 render.com → click Avatar → Account Settings → API Keys → Create API Key</div>
+        <div class="step-desc" style="margin-top:8px;">Name it <code>github-actions</code>. Copy the key immediately.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text)">4</div>
+      <div class="step-body">
+        <div class="step-title">Get your Render Service IDs</div>
+        <div class="step-desc">Open each of your Render services (staging + production) and look at the browser URL:</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">RENDER URL PATTERN</span></div>
+          <pre>https://dashboard.render.com/web/<span class="str">srv-xxxxxxxxxxxxxxxx</span>
+                                       ↑
+                             This is your Service ID</pre>
+        </div>
+        <div class="step-desc" style="margin-top:8px;">You need two: one for staging (<span class="tag t-cyan">srv-xxx</span>) and one for production (<span class="tag t-cyan">srv-yyy</span>).</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="background:rgba(226,232,240,.07);color:var(--text)">5</div>
+      <div class="step-body">
+        <div class="step-title">Add all secrets to GitHub</div>
+        <div class="ui-step">📍 GitHub → your repo → Settings → Secrets and variables → Actions → New repository secret</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">ALL SECRETS TO ADD</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="key">VERCEL_TOKEN</span>               <span class="cm"># from Step 1 above</span>
+<span class="key">VERCEL_ORG_ID</span>              <span class="cm"># orgId from .vercel/project.json</span>
+<span class="key">VERCEL_PROJECT_ID</span>          <span class="cm"># projectId from .vercel/project.json</span>
+<span class="key">RENDER_API_KEY</span>             <span class="cm"># from Render Account Settings</span>
+<span class="key">RENDER_STAGING_SERVICE_ID</span>  <span class="cm"># srv-xxx from staging service URL</span>
+<span class="key">RENDER_PROD_SERVICE_ID</span>     <span class="cm"># srv-yyy from production service URL</span></pre>
+        </div>
+        <div class="tip ok"><div class="tip-icon">✅</div><div class="tip-text">Once added, these secrets are available in all your workflow YAML files as <code>${{ secrets.SECRET_NAME }}</code>. GitHub masks them in all logs.</div></div>
+        <div class="tip warn"><div class="tip-icon">⚠️</div><div class="tip-text">Add <code>.vercel/</code> to your <code>.gitignore</code> — never commit the project.json file to GitHub.</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="show(3)">← Previous</button>
+    <button class="btn btn-next" onclick="show(5)">Next: Render →</button>
+  </div>
+</div>
+
+<!-- ─── 5: RENDER ─── -->
+<div class="section" id="sec-5">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--cyan-d);border:1px solid var(--cyan-b)">🟦</div>
     <div>
-      <div class="sec-number" style="color:var(--cyan)">Step 3</div>
+      <div class="sec-number" style="color:var(--cyan)">Step 5</div>
       <div class="sec-title">Render — Backend Deploy</div>
       <div class="sec-desc">Connect your backend to Render for staging and production services.</div>
     </div>
@@ -902,17 +1098,17 @@ app.<span class="fn">get</span>(<span class="str">'/health'</span>, (req, res) =
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(2)">← Previous</button>
-    <button class="btn btn-next" onclick="show(4)">Next: ESLint →</button>
+    <button class="btn btn-prev" onclick="show(4)">← Previous</button>
+    <button class="btn btn-next" onclick="show(6)">Next: ESLint →</button>
   </div>
 </div>
 
-<!-- ─── 4: ESLINT + PRETTIER ─── -->
-<div class="section" id="sec-4">
+<!-- ─── 6: ESLINT + PRETTIER ─── -->
+<div class="section" id="sec-6">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--purple-d);border:1px solid var(--purple-b)">🔍</div>
     <div>
-      <div class="sec-number" style="color:var(--purple)">Step 4</div>
+      <div class="sec-number" style="color:var(--purple)">Step 6</div>
       <div class="sec-title">ESLint + Prettier</div>
       <div class="sec-desc">Catch code errors and enforce consistent formatting automatically.</div>
     </div>
@@ -982,17 +1178,17 @@ app.<span class="fn">get</span>(<span class="str">'/health'</span>, (req, res) =
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(3)">← Previous</button>
-    <button class="btn btn-next" onclick="show(5)">Next: Unit Tests →</button>
+    <button class="btn btn-prev" onclick="show(5)">← Previous</button>
+    <button class="btn btn-next" onclick="show(7)">Next: Unit Tests →</button>
   </div>
 </div>
 
-<!-- ─── 5: UNIT TESTS ─── -->
-<div class="section" id="sec-5">
+<!-- ─── 7: UNIT TESTS ─── -->
+<div class="section" id="sec-7">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--amber-d);border:1px solid var(--amber-b)">🧪</div>
     <div>
-      <div class="sec-number" style="color:var(--amber)">Step 5</div>
+      <div class="sec-number" style="color:var(--amber)">Step 7</div>
       <div class="sec-title">Unit Tests — Vitest / Pytest</div>
       <div class="sec-desc">Write basic tests for your functions. CI will run them on every branch push.</div>
     </div>
@@ -1086,17 +1282,17 @@ client = <span class="fn">TestClient</span>(app)
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(4)">← Previous</button>
-    <button class="btn btn-next" onclick="show(6)">Next: Branch CI →</button>
+    <button class="btn btn-prev" onclick="show(6)">← Previous</button>
+    <button class="btn btn-next" onclick="show(8)">Next: Branch CI →</button>
   </div>
 </div>
 
-<!-- ─── 6: BRANCH CI ─── -->
-<div class="section" id="sec-6">
+<!-- ─── 8: BRANCH CI ─── -->
+<div class="section" id="sec-8">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--purple-d);border:1px solid var(--purple-b)">⚡</div>
     <div>
-      <div class="sec-number" style="color:var(--purple)">Step 6</div>
+      <div class="sec-number" style="color:var(--purple)">Step 8</div>
       <div class="sec-title">Branch CI — ci.yml</div>
       <div class="sec-desc">The main workflow. Runs lint + tests on every branch push. Auto-merges if all pass.</div>
     </div>
@@ -1225,17 +1421,17 @@ touch .github/workflows/ci.yml</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(5)">← Previous</button>
-    <button class="btn btn-next" onclick="show(7)">Next: Playwright →</button>
+    <button class="btn btn-prev" onclick="show(7)">← Previous</button>
+    <button class="btn btn-next" onclick="show(9)">Next: Playwright →</button>
   </div>
 </div>
 
-<!-- ─── 7: PLAYWRIGHT ─── -->
-<div class="section" id="sec-7">
+<!-- ─── 9: PLAYWRIGHT ─── -->
+<div class="section" id="sec-9">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--cyan-d);border:1px solid var(--cyan-b)">🎭</div>
     <div>
-      <div class="sec-number" style="color:var(--cyan)">Step 7</div>
+      <div class="sec-number" style="color:var(--cyan)">Step 9</div>
       <div class="sec-title">Playwright — E2E Tests</div>
       <div class="sec-desc">Test your full app in a real browser after it's deployed to staging.</div>
     </div>
@@ -1339,17 +1535,17 @@ npx playwright install --with-deps chromium firefox</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(6)">← Previous</button>
-    <button class="btn btn-next" onclick="show(8)">Next: Manual Approval →</button>
+    <button class="btn btn-prev" onclick="show(8)">← Previous</button>
+    <button class="btn btn-next" onclick="show(10)">Next: Manual Approval →</button>
   </div>
 </div>
 
-<!-- ─── 8: MANUAL APPROVAL ─── -->
-<div class="section" id="sec-8">
+<!-- ─── 10: MANUAL APPROVAL ─── -->
+<div class="section" id="sec-10">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--amber-d);border:1px solid var(--amber-b)">🔒</div>
     <div>
-      <div class="sec-number" style="color:var(--amber)">Step 8</div>
+      <div class="sec-number" style="color:var(--amber)">Step 10</div>
       <div class="sec-title">Manual Approval Gate</div>
       <div class="sec-desc">Make GitHub pause before deploying to production — until a human approves.</div>
     </div>
@@ -1397,17 +1593,17 @@ npx playwright install --with-deps chromium firefox</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(7)">← Previous</button>
-    <button class="btn btn-next" onclick="show(9)">Next: Deploy Workflow →</button>
+    <button class="btn btn-prev" onclick="show(9)">← Previous</button>
+    <button class="btn btn-next" onclick="show(11)">Next: Deploy Workflow →</button>
   </div>
 </div>
 
-<!-- ─── 9: DEPLOY ─── -->
-<div class="section" id="sec-9">
+<!-- ─── 11: DEPLOY ─── -->
+<div class="section" id="sec-11">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--green-d);border:1px solid var(--green-b)">🚀</div>
     <div>
-      <div class="sec-number" style="color:var(--green)">Step 9</div>
+      <div class="sec-number" style="color:var(--green)">Step 11</div>
       <div class="sec-title">Deploy Workflows</div>
       <div class="sec-desc">The final workflows — staging auto-deploy and production deploy with approval gate.</div>
     </div>
@@ -1507,17 +1703,17 @@ npx playwright install --with-deps chromium firefox</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(8)">← Previous</button>
-    <button class="btn btn-next" onclick="show(10)">Next: Dependabot →</button>
+    <button class="btn btn-prev" onclick="show(10)">← Previous</button>
+    <button class="btn btn-next" onclick="show(12)">Next: Dependabot →</button>
   </div>
 </div>
 
-<!-- ─── 10: DEPENDABOT ─── -->
-<div class="section" id="sec-10">
+<!-- ─── 12: DEPENDABOT ─── -->
+<div class="section" id="sec-12">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--orange-d);border:1px solid var(--orange-b)">🤖</div>
     <div>
-      <div class="sec-number" style="color:var(--orange)">Step 10</div>
+      <div class="sec-number" style="color:var(--orange)">Step 12</div>
       <div class="sec-title">Dependabot — Auto Dependency Updates</div>
       <div class="sec-desc">GitHub automatically opens PRs when your packages have security vulnerabilities.</div>
     </div>
@@ -1565,17 +1761,17 @@ npx playwright install --with-deps chromium firefox</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(9)">← Previous</button>
-    <button class="btn btn-next" onclick="show(11)">Next: Uptime Monitor →</button>
+    <button class="btn btn-prev" onclick="show(11)">← Previous</button>
+    <button class="btn btn-next" onclick="show(13)">Next: Uptime Monitor →</button>
   </div>
 </div>
 
-<!-- ─── 11: BETTERSTACK ─── -->
-<div class="section" id="sec-11">
+<!-- ─── 13: BETTERSTACK ─── -->
+<div class="section" id="sec-13">
   <div class="sec-header">
     <div class="sec-icon" style="background:var(--pink-d);border:1px solid var(--pink-b)">📡</div>
     <div>
-      <div class="sec-number" style="color:var(--pink)">Step 11</div>
+      <div class="sec-number" style="color:var(--pink)">Step 13</div>
       <div class="sec-title">BetterStack — Uptime Monitoring</div>
       <div class="sec-desc">Get alerted instantly if your production site or API goes down.</div>
     </div>
@@ -1640,7 +1836,7 @@ npx playwright install --with-deps chromium firefox</pre>
   </div>
 
   <div class="nav-btns">
-    <button class="btn btn-prev" onclick="show(10)">← Previous</button>
+    <button class="btn btn-prev" onclick="show(12)">← Previous</button>
     <button class="btn btn-next btn-disabled">✅ Complete</button>
   </div>
 </div>
@@ -1649,7 +1845,7 @@ npx playwright install --with-deps chromium firefox</pre>
 </main>
 
 <script>
-const total = 11;
+const total = 13;
 let current = 0;
 
 function show(n) {
